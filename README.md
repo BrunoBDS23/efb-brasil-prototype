@@ -1,4 +1,4 @@
-# EFB Brasil — protótipo V1.3
+# EFB Brasil — protótipo V1.5
 
 Protótipo educacional para desenvolvimento de interface, mapa, GPS, waypoints e estrutura de cadastro aeronáutico. Não é certificado, aprovado nem destinado a conduzir voo.
 
@@ -37,3 +37,18 @@ O DECEA informa que a API pode disponibilizar cartas, AIP, ROTAER, NOTAM, meteor
 - Não usar este protótipo para navegação operacional, separação, seleção de pista ou decisão de segurança.
 - Consultar sempre AIP, ROTAER, cartas vigentes, NOTAM, METAR/TAF e briefing oficiais aplicáveis, além dos instrumentos aprovados e procedimentos do operador.
 - Nenhuma certificação ou conformidade regulatória é alegada.
+
+
+## V1.5 — consultas AISWEB via Worker
+- Consultas ROTAER, METAR/TAF e NOTAM por código ICAO usando o Cloudflare Worker configurado pelo usuário.
+- Credenciais permanecem no Worker; não são incluídas no PWA.
+- Resposta XML é interpretada no navegador e exibida com campos disponíveis e opção de consultar o XML original.
+- Fonte e horário de recebimento são exibidos. A hora apresentada é o horário local do dispositivo no momento do início da consulta.
+- Consultas dependem de internet; não há cache offline nem sincronização automática.
+- A estrutura XML pode variar por serviço/ciclo. A interface mostra os campos efetivamente recebidos, sem completar dados ausentes.
+
+Worker configurado para o projeto:
+`https://efb-brasil-api.brunoborghettidossantos231.workers.dev`
+
+Origem GitHub Pages esperada:
+`https://brunobds23.github.io`

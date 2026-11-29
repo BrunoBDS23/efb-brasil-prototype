@@ -1,5 +1,12 @@
 # EFB Brasil — histórico de versões
 
+## V1.5 — integração inicial AISWEB
+- Interface para consulta online ROTAER, METAR/TAF e NOTAM por ICAO.
+- Exibição dos campos presentes na resposta XML e acesso ao XML original.
+- Identificação da fonte, serviço, ICAO e horário de recebimento.
+- Requisições feitas ao Worker; nenhuma credencial AISWEB fica no código do PWA.
+- Não inclui cache offline, atualização automática, validação de vigência aeronáutica ou interpretação operacional de NOTAM.
+
 ## V1.3 — Cadastro local de aeródromos (estrutura de importação)
 - Nova seção de busca de aeródromos por identificador ICAO ou nome.
 - Importação local de CSV com validação de cabeçalho, identificador, coordenadas e duplicidade.
