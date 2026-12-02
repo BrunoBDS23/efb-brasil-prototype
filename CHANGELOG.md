@@ -36,3 +36,12 @@
 ## Próximo marco
 - Testar a importação com um arquivo derivado de conjunto oficial do DECEA, depois de confirmar formato, ciclo AIRAC, campos e condições de uso.
 - Em seguida, planejar atualização/expiração da base e camadas de pistas e auxílios, sem apresentar dados desatualizados como vigentes.
+
+## V1.6 — apresentação AISWEB aprimorada
+- METAR: leitura resumida de vento, visibilidade, nuvens, temperatura, ponto de orvalho e pressão quando os grupos são reconhecidos; código original preservado.
+- TAF: cartão próprio e código integral preservado, sem produzir interpretação meteorológica não validada.
+- NOTAM: cartões individuais, identificação, status informado pela API, início/fim em UTC quando recebidos no formato compacto, descrição E e limites F/G; demais campos ficam recolhidos.
+- ROTAER: agrupamento inicial de identificação, localização e demais dados disponíveis.
+- Resposta XML original continua disponível para auditoria e conferência.
+- Atualização do cache do Service Worker para V1.6.
+- Não foram alteradas as rotas nem as credenciais do Cloudflare Worker.

@@ -1,4 +1,4 @@
-# EFB Brasil — protótipo V1.5
+# EFB Brasil — protótipo V1.6
 
 Protótipo educacional para desenvolvimento de interface, mapa, GPS, waypoints e estrutura de cadastro aeronáutico. Não é certificado, aprovado nem destinado a conduzir voo.
 
@@ -52,3 +52,8 @@ Worker configurado para o projeto:
 
 Origem GitHub Pages esperada:
 `https://brunobds23.github.io`
+
+## V1.6 — visualização AISWEB
+Esta versão organiza a apresentação dos retornos ROTAER, METAR/TAF e NOTAM. O METAR possui leitura auxiliar de grupos comuns; o TAF e o texto NOTAM permanecem disponíveis no formato original. Datas NOTAM compactas são exibidas como UTC, sem inferir validade operacional. O XML completo pode ser aberto em “CONSULTAR RESPOSTA XML ORIGINAL”.
+
+A interpretação resumida não substitui a publicação oficial, o briefing meteorológico ou a análise operacional do piloto. Se um grupo não for reconhecido, ele não deve ser presumido: consulte sempre o código original e a fonte oficial vigente.
