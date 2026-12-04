@@ -57,3 +57,7 @@ Origem GitHub Pages esperada:
 Esta versão organiza a apresentação dos retornos ROTAER, METAR/TAF e NOTAM. O METAR possui leitura auxiliar de grupos comuns; o TAF e o texto NOTAM permanecem disponíveis no formato original. Datas NOTAM compactas são exibidas como UTC, sem inferir validade operacional. O XML completo pode ser aberto em “CONSULTAR RESPOSTA XML ORIGINAL”.
 
 A interpretação resumida não substitui a publicação oficial, o briefing meteorológico ou a análise operacional do piloto. Se um grupo não for reconhecido, ele não deve ser presumido: consulte sempre o código original e a fonte oficial vigente.
+
+
+## V1.6.1 — notas de apresentação AISWEB
+A interpretação de CAVOK é auxiliar e não substitui a leitura do METAR original. Nos NOTAM, a pesquisa e a ordenação operam sobre os registros retornados pela AISWEB; a validade não é usada para declarar automaticamente um aviso ativo ou inativo. O cartão preserva os campos não reconhecidos e o XML individual, e a consulta mantém o XML completo.

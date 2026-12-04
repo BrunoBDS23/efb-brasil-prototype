@@ -47,9 +47,10 @@
     parent.append(box);
   }
   function parseMetar(raw) {
-    const t=raw.trim().replace(/=$/,'').split(/\s+/); const out={wind:'',visibility:'',weather:[],clouds:[],temperature:'',dewpoint:'',qnh:'',time:''};
+    const t=raw.trim().replace(/=$/,'').split(/\s+/); const out={wind:'',visibility:'',weather:[],clouds:[],temperature:'',dewpoint:'',qnh:'',time:'',cavok:false};
     for(let i=0;i<t.length;i++){
       const x=t[i];
+      if(x==='CAVOK'){out.cavok=true;out.visibility='10 km ou mais';continue;}
       if(/^\d{6}Z$/.test(x)) out.time=x;
       else if(/^(\d{3}|VRB)\d{2,3}(G\d{2,3})?(KT|MPS|KMH)$/.test(x)){
         const m=x.match(/^(\d{3}|VRB)(\d{2,3})(G\d{2,3})?(KT|MPS|KMH)$/); out.wind=`${m[1]==='VRB'?'Variável':m[1]+'°'} · ${m[2]} ${m[4]}`+(m[3]?` · rajadas ${m[3]} ${m[4]}`:'');
@@ -75,10 +76,11 @@
       if(metar){
         const d=parseMetar(metar); const c=card(`METAR · ${loc}`,d.time?`Observação indicada no código: ${d.time} UTC`:'Código recebido da AISWEB');
         const grid=document.createElement('div');grid.className='aisweb-metrics-grid';
-        addMetric(grid,'VENTO',d.wind||'Não identificado'); addMetric(grid,'VISIBILIDADE',d.visibility||'Não informada');
+        addMetric(grid,'VENTO',d.wind||'Não identificado'); addMetric(grid,'VISIBILIDADE',d.cavok?'≥ 10 km (CAVOK)':(d.visibility||'Não informada'));
         addMetric(grid,'TEMPERATURA',d.temperature||'Não informada'); addMetric(grid,'PONTO DE ORVALHO',d.dewpoint||'Não informado');
-        addMetric(grid,'PRESSÃO',d.qnh||'Não informada'); addMetric(grid,'NUVENS',d.clouds.join(' / ')||'Não identificadas');
+        addMetric(grid,'PRESSÃO',d.qnh||'Não informada'); addMetric(grid,'NUVENS',d.cavok?'Sem nuvens abaixo de 5.000 ft ou da MSA (o maior)':(d.clouds.join(' / ')||'Não identificadas'));
         c.append(grid);
+        if(d.cavok){const cav=card('CAVOK — Ceiling And Visibility OK','Interpretação do código presente no METAR');cav.classList.add('aisweb-cavok');const p=document.createElement('p');p.className='aisweb-cavok-text';p.textContent='Visibilidade igual ou superior a 10 km; ausência de nuvens abaixo de 5.000 pés ou da MSA, prevalecendo o maior valor; ausência de CB e TCU; e ausência de fenômenos de tempo significativo. Esta é uma interpretação do código informado, não uma garantia de condições meteorológicas favoráveis nem de segurança para o voo.';cav.append(p);c.append(cav);}
         if(d.weather.length){const p=document.createElement('p');p.className='aisweb-inline-note';p.textContent='Fenômenos codificados: '+d.weather.join(', ');c.append(p);}
         addRaw(c,'VER CÓDIGO METAR ORIGINAL',metar); result.append(c);
       }
@@ -100,20 +102,56 @@
     const summary=card(`NOTAM · ${icaoInput.value}`,`${total} registro(s) informado(s) pela AISWEB${updated?' · Atualização indicada: '+updated:''}`);
     result.append(summary);
     if(!items.length){renderGeneric(root,'Dados NOTAM recebidos');return;}
-    items.forEach((item,index)=>{
-      const id=nodeText(item,['N','NUMBER','ID']) || `Registro ${index+1}`;
-      const code=nodeText(item,['COD']); const st=nodeText(item,['STATUS']); const cat=nodeText(item,['CAT']);
-      const c=card(`NOTAM ${id}`,[code,cat].filter(Boolean).join(' · '));
-      if(st){const badge=document.createElement('span');badge.className='aisweb-state';badge.textContent=`STATUS INFORMADO: ${st}`;c.append(badge);}
-      const grid=document.createElement('div');grid.className='aisweb-notam-dates';
-      addField(grid,'INÍCIO (B)',parseNotamDate(nodeText(item,['B'])));addField(grid,'TÉRMINO (C)',parseNotamDate(nodeText(item,['C'])));c.append(grid);
-      const loc=nodeText(item,['LOC','ICAOAIRPORT_ID']); if(loc)addField(c,'LOCAL',loc);
-      const text=nodeText(item,['E']); if(text){const desc=document.createElement('div');desc.className='aisweb-notam-description';const label=document.createElement('strong');label.textContent='DESCRIÇÃO ORIGINAL (CAMPO E)';const p=document.createElement('p');p.textContent=text;desc.append(label,p);c.append(desc);}
-      const limits=document.createElement('div');limits.className='aisweb-notam-dates';addField(limits,'LIMITE INFERIOR (F)',nodeText(item,['F']));addField(limits,'LIMITE SUPERIOR (G)',nodeText(item,['G']));if(limits.childElementCount)c.append(limits);
-      const extras=[];for(const key of ['TP','DIST','NOF','S']){const v=nodeText(item,[key]);if(v)extras.push([labelize(key),v]);}
-      if(extras.length){const d=document.createElement('details');d.className='aisweb-extra';const s=document.createElement('summary');s.textContent='OUTROS CAMPOS DO NOTAM';const box=document.createElement('div');box.className='aisweb-extra-content';extras.forEach(([k,v])=>addField(box,k,v));d.append(s,box);c.append(d);}
-      result.append(c);
+
+    const records=items.map((item,index)=>{
+      const get=(...keys)=>nodeText(item,keys);
+      const values={id:get('N','NUMBER','ID')||attr(item,'ID')||`Registro ${index+1}`,code:get('COD'),status:get('STATUS'),category:get('CAT'),
+        location:get('LOC','ICAOAIRPORT_ID','A'),start:get('B'),end:get('C'),schedule:get('D'),description:get('E'),lower:get('F'),upper:get('G'),
+        series:get('N'),nof:get('NOF'),situation:get('S'),type:get('TP'),distribution:get('DIST')};
+      values.search=Object.values(values).join(' ').toLocaleLowerCase('pt-BR');
+      values.startSort=/^\d{10}$/.test(values.start)?values.start:'9999999999';
+      values.endSort=/^\d{10}$/.test(values.end)?values.end:'9999999999';
+      return {item,values,index};
     });
+
+    const tools=document.createElement('section');tools.className='aisweb-notam-tools';
+    const search=document.createElement('input');search.type='search';search.className='aisweb-notam-search';search.placeholder='Buscar por texto, código, categoria ou local';search.setAttribute('aria-label','Buscar NOTAM');
+    const sort=document.createElement('select');sort.className='aisweb-notam-sort';sort.setAttribute('aria-label','Ordenar NOTAM');
+    [['start','Início da validade (mais antigo)'],['end','Término da validade (mais próximo)'],['original','Ordem recebida']].forEach(([v,label])=>{const o=document.createElement('option');o.value=v;o.textContent=label;sort.append(o);});
+    const count=document.createElement('p');count.className='aisweb-notam-count';
+    tools.append(search,sort,count);result.append(tools);
+    const list=document.createElement('div');list.className='aisweb-notam-list';result.append(list);
+
+    function draw(){
+      const term=search.value.trim().toLocaleLowerCase('pt-BR');
+      let visible=records.filter(r=>!term||r.values.search.includes(term));
+      if(sort.value==='start')visible.sort((a,b)=>a.values.startSort.localeCompare(b.values.startSort));
+      else if(sort.value==='end')visible.sort((a,b)=>a.values.endSort.localeCompare(b.values.endSort));
+      else visible.sort((a,b)=>a.index-b.index);
+      count.textContent=`Exibindo ${visible.length} de ${records.length} NOTAM(s). A validade e a situação são apresentadas conforme os dados recebidos; confira o NOTAM oficial vigente.`;
+      list.replaceChildren();
+      if(!visible.length){const empty=document.createElement('p');empty.className='aisweb-empty';empty.textContent='Nenhum NOTAM corresponde à pesquisa.';list.append(empty);return;}
+      visible.forEach(({item,values:v})=>{
+        const c=card(`NOTAM ${v.id}`,[v.code,v.category].filter(Boolean).join(' · '));c.classList.add('aisweb-notam-card');
+        if(v.status){const badge=document.createElement('span');badge.className='aisweb-state';badge.textContent=`STATUS INFORMADO: ${v.status}`;c.append(badge);}
+        const dates=document.createElement('div');dates.className='aisweb-notam-dates';
+        addField(dates,'INÍCIO (B) · UTC',parseNotamDate(v.start));addField(dates,'TÉRMINO (C) · UTC',parseNotamDate(v.end));c.append(dates);
+        if(v.location)addField(c,'AERÓDROMO / LOCAL (A)',v.location);
+        if(v.schedule)addField(c,'HORÁRIO / PROGRAMAÇÃO (D)',v.schedule);
+        if(v.description){const desc=document.createElement('div');desc.className='aisweb-notam-description';const label=document.createElement('strong');label.textContent='DESCRIÇÃO ORIGINAL (CAMPO E)';const p=document.createElement('p');p.textContent=v.description;desc.append(label,p);c.append(desc);}
+        const limits=document.createElement('div');limits.className='aisweb-notam-dates';addField(limits,'LIMITE INFERIOR (F)',v.lower);addField(limits,'LIMITE SUPERIOR (G)',v.upper);if(limits.childElementCount)c.append(limits);
+        const known=new Set(['ID','N','NUMBER','COD','STATUS','CAT','A','LOC','ICAOAIRPORT_ID','B','C','D','E','F','G','TP','DIST','NOF','S']);
+        const extras=[];const seen=new Set();
+        for(const el of [item,...Array.from(item.querySelectorAll('*'))]){
+          if(el.children.length===0){const key=norm(el.tagName),value=(el.textContent||'').trim();if(value&&!known.has(key)&&!seen.has(key)){extras.push([labelize(el.tagName),value]);seen.add(key);}}
+        }
+        for(const a of Array.from(item.attributes||[])){const key=norm(a.name),value=String(a.value||'').trim();if(value&&!['ID','TOTAL','UPDATEDAT'].includes(key)&&!seen.has(key)){extras.push([`Atributo ${a.name}`,value]);seen.add(key);}}
+        [['SÉRIE / NÚMERO',v.series],['ÓRGÃO EMISSOR (NOF)',v.nof],['SITUAÇÃO (S)',v.situation],['TIPO (TP)',v.type],['DISTRIBUIÇÃO (DIST)',v.distribution]].forEach(([k,val])=>{if(val&&!seen.has(k)){extras.push([k,val]);seen.add(k);}});
+        const d=document.createElement('details');d.className='aisweb-extra';const summary=document.createElement('summary');summary.textContent='OUTROS CAMPOS E REGISTRO ORIGINAL';const box=document.createElement('div');box.className='aisweb-extra-content';extras.forEach(([k,val])=>addField(box,k,val));
+        const raw=document.createElement('pre');raw.className='aisweb-notam-raw';raw.textContent=new XMLSerializer().serializeToString(item);box.append(raw);d.append(summary,box);c.append(d);list.append(c);
+      });
+    }
+    search.addEventListener('input',draw);sort.addEventListener('change',draw);draw();
   }
   function renderRotaer(root){
     const items=Array.from(root.children); if(!items.length){renderGeneric(root,'ROTAER');return;}

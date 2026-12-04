@@ -45,3 +45,11 @@
 - Resposta XML original continua disponível para auditoria e conferência.
 - Atualização do cache do Service Worker para V1.6.
 - Não foram alteradas as rotas nem as credenciais do Cloudflare Worker.
+
+
+## V1.6.1 — aprimoramento AISWEB
+- METAR: detecção do grupo CAVOK, indicação de visibilidade mínima de 10 km e interpretação explícita dos critérios de nuvens, CB/TCU e fenômenos significativos. O código METAR original permanece disponível.
+- NOTAM: pesquisa textual, ordenação pela validade inicial/final ou ordem recebida, contagem de resultados e apresentação de programação (D), local (A), limites verticais (F/G) e campos adicionais.
+- Cada cartão mantém o XML individual original para conferência, além do XML completo da resposta.
+- Não se infere automaticamente se um NOTAM está ativo; validade e situação são exibidas conforme recebidas e devem ser conferidas na fonte oficial.
+- Mantidas as demais funcionalidades da V1.6.

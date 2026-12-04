@@ -1,0 +1,9 @@
+name = "efb-brasil-aisweb"
+main = "worker.js"
+compatibility_date = "2026-11-26"
+
+[vars]
+# Substitua pelo endereço exato do GitHub Pages do EFB Brasil.
+ALLOWED_ORIGIN = "https://SEU-USUARIO.github.io"
+# Configure somente após confirmar com o DECEA qual endpoint HTTPS está habilitado.
+AISWEB_BASE_URL = "https://api.decea.mil.br/aisweb/"
