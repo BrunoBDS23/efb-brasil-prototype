@@ -8,19 +8,27 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="EFB Brasil">
-  <title>EFB Brasil • Protótipo V1.6.1</title>
+  <title>EFB Brasil • Protótipo V1.7</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">✈</span><div><strong>EFB BRASIL</strong><small>PROTÓTIPO • V1.6.1</small></div></div>
+    <div class="brand"><span class="brand-mark">✈</span><div><strong>EFB BRASIL</strong><small>PROTÓTIPO • V1.7</small></div></div>
     <div id="gpsStatus" class="status"><span class="dot"></span> GPS OFF</div>
   </header>
 
+  <nav class="cockpit-nav" aria-label="Navegação principal do EFB">
+    <button type="button" class="nav-item active" data-target="mapSection">MAPA</button>
+    <button type="button" class="nav-item" data-target="routeSection">ROTA</button>
+    <button type="button" class="nav-item" data-target="aerodromeSection">AERÓDROMOS</button>
+    <button type="button" class="nav-item" data-target="aiswebSection" data-action="aiswebMet">METAR / TAF</button>
+    <button type="button" class="nav-item" data-target="aiswebSection" data-action="aiswebNotam">NOTAM</button>
+  </nav>
+
   <main>
-    <section class="map-wrap" aria-label="Mapa de localização">
+    <section id="mapSection" class="map-wrap" aria-label="Mapa de localização">
       <div id="map"></div>
       <div class="map-label">MAPA BASE · ONLINE</div>
       <button id="followBtn" class="map-button follow active" aria-label="Alternar acompanhamento">SEGUIR</button>
@@ -38,7 +46,7 @@
       <div class="detail-row"><span>PRECISÃO</span><strong id="accuracy">---</strong><span class="divider"></span><span>QUALIDADE</span><strong id="quality">---</strong><span class="divider"></span><span>IDADE</span><strong id="age">---</strong></div>
     </section>
 
-    <section class="route-panel" aria-label="Planejamento de waypoint">
+    <section id="routeSection" class="route-panel" aria-label="Planejamento de waypoint">
       <div class="route-heading">
         <div><span class="eyebrow">NAVEGAÇÃO EXPERIMENTAL</span><h2>WAYPOINT / DIRECT TO</h2></div>
         <span id="routeStatus" class="route-status">SEM DESTINO</span>
@@ -68,7 +76,7 @@
     </section>
 
 
-    <section class="aisweb-panel" aria-label="Consultas AISWEB">
+    <section id="aiswebSection" class="aisweb-panel" aria-label="Consultas AISWEB">
       <div class="route-heading">
         <div><span class="eyebrow">INFORMAÇÕES OFICIAIS · CONSULTA ONLINE</span><h2>AISWEB</h2></div>
         <span id="aiswebStatus" class="route-status">AGUARDANDO</span>
@@ -88,7 +96,7 @@
       </div>
     </section>
 
-    <section class="aerodrome-panel" aria-label="Cadastro local de aeródromos">
+    <section id="aerodromeSection" class="aerodrome-panel" aria-label="Cadastro local de aeródromos">
       <div class="route-heading">
         <div><span class="eyebrow">BASE AERONÁUTICA · EXPERIMENTAL</span><h2>AERÓDROMOS</h2></div>
         <span id="aerodromeCount" class="route-status">0 REGISTROS</span>

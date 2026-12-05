@@ -12,6 +12,28 @@
   const routeStatus = $('routeStatus'), activeWaypointName = $('activeWaypointName');
   const routeDistance = $('routeDistance'), routeBearing = $('routeBearing');
 
+  // Navegação rápida entre os módulos principais do EFB.
+  const navItems = Array.from(document.querySelectorAll('.nav-item'));
+  let activeAiswebNav = 'aiswebMet';
+  function setActiveNav(activeItem) {
+    navItems.forEach((item) => item.classList.toggle('active', item === activeItem));
+  }
+  navItems.forEach((item) => {
+    item.addEventListener('click', () => {
+      const target = $(item.dataset.target);
+      if (!target) return;
+      if (item.dataset.action) activeAiswebNav = item.dataset.action;
+      setActiveNav(item);
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (item.dataset.action) {
+        window.setTimeout(() => { const action = $(item.dataset.action); if (action) action.click(); }, 250);
+      }
+      if (item.dataset.target === 'mapSection') {
+        window.setTimeout(() => map.invalidateSize(), 350);
+      }
+    });
+  });
+
   let watchId = null, lastFix = null, follow = true, trail = [], trailLine = null;
   let userMarker = null, accuracyCircle = null, destinationMarker = null, directLine = null;
   let activeWaypoint = null, toastTimer = null;
@@ -19,6 +41,22 @@
 
   const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([-15.55, -54.0], 4);
   window.efbMap = map;
+  if ('IntersectionObserver' in window) {
+    const navObserver = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) {
+        const id = visible.target.id;
+        if (id === 'aiswebSection') {
+          setActiveNav(navItems.find((item) => item.dataset.action === activeAiswebNav));
+        } else {
+          setActiveNav(navItems.find((item) => item.dataset.target === id));
+        }
+      }
+    }, { rootMargin: '-18% 0px -65% 0px', threshold: [0, .15, .35] });
+    ['mapSection', 'routeSection', 'aerodromeSection', 'aiswebSection']
+      .forEach((id) => { const section = $(id); if (section) navObserver.observe(section); });
+  }
   L.control.zoom({ position: 'bottomleft' }).addTo(map);
   L.control.scale({ imperial: true, metric: true, position: 'bottomleft' }).addTo(map);
   // OpenStreetMap standard tiles are an online reference basemap, not aeronautical charts.

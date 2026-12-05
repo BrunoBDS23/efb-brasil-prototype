@@ -53,3 +53,14 @@
 - Cada cartão mantém o XML individual original para conferência, além do XML completo da resposta.
 - Não se infere automaticamente se um NOTAM está ativo; validade e situação são exibidas conforme recebidas e devem ser conferidas na fonte oficial.
 - Mantidas as demais funcionalidades da V1.6.
+
+
+## V1.7 — navegação principal e mapa em destaque
+- Mapa ampliado para ocupar a maior parte da tela, com ajuste responsivo para celular e desktop.
+- Nova barra de navegação rápida: Mapa, Rota, Aeródromos, METAR/TAF e NOTAM.
+- Atalhos METAR/TAF e NOTAM levam à consulta AISWEB e acionam a consulta correspondente.
+- Realce do módulo selecionado durante a navegação pela página.
+- Mantidos GPS, rastro, precisão/idade do fix, waypoints, Direct-To, cadastro local de aeródromos, AISWEB e interpretação CAVOK/NOTAM da V1.6.1.
+- Atualizado o cache do Service Worker para V1.7.
+- Não foram alterados o Cloudflare Worker, suas credenciais ou suas rotas.
+- O mapa continua sendo uma base cartográfica de referência online, não uma carta aeronáutica.
