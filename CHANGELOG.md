@@ -64,3 +64,9 @@
 - Atualizado o cache do Service Worker para V1.7.
 - Não foram alterados o Cloudflare Worker, suas credenciais ou suas rotas.
 - O mapa continua sendo uma base cartográfica de referência online, não uma carta aeronáutica.
+
+
+## V1.7.1 — Ajustes para iPhone
+- Removida a barra fixa que encobria os instrumentos GPS. Os controles agora aparecem após o painel de instrumentos.
+- Mapa com altura adaptada ao viewport de celulares.
+- Ajustada a quebra de linha dos dados de precisão, qualidade e idade.

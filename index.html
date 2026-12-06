@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="EFB Brasil">
-  <title>EFB Brasil • Protótipo V1.7</title>
+  <title>EFB Brasil • Protótipo V1.7.1</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">✈</span><div><strong>EFB BRASIL</strong><small>PROTÓTIPO • V1.7</small></div></div>
+    <div class="brand"><span class="brand-mark">✈</span><div><strong>EFB BRASIL</strong><small>PROTÓTIPO • V1.7.1</small></div></div>
     <div id="gpsStatus" class="status"><span class="dot"></span> GPS OFF</div>
   </header>
 
@@ -45,6 +45,11 @@
       <div class="coord-row"><div><label>LAT</label><strong id="lat">--.------</strong></div><div><label>LON</label><strong id="lon">--.------</strong></div></div>
       <div class="detail-row"><span>PRECISÃO</span><strong id="accuracy">---</strong><span class="divider"></span><span>QUALIDADE</span><strong id="quality">---</strong><span class="divider"></span><span>IDADE</span><strong id="age">---</strong></div>
     </section>
+
+    <footer class="bottom-bar">
+      <button id="startBtn" class="primary">INICIAR GPS</button>
+      <button id="clearTrailBtn" class="secondary">LIMPAR RASTRO</button>
+    </footer>
 
     <section id="routeSection" class="route-panel" aria-label="Planejamento de waypoint">
       <div class="route-heading">
@@ -113,10 +118,6 @@
     </section>
   </main>
 
-  <footer class="bottom-bar">
-    <button id="startBtn" class="primary">INICIAR GPS</button>
-    <button id="clearTrailBtn" class="secondary">LIMPAR RASTRO</button>
-  </footer>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="app.js"></script>

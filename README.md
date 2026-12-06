@@ -59,7 +59,7 @@ Esta versão organiza a apresentação dos retornos ROTAER, METAR/TAF e NOTAM. O
 A interpretação resumida não substitui a publicação oficial, o briefing meteorológico ou a análise operacional do piloto. Se um grupo não for reconhecido, ele não deve ser presumido: consulte sempre o código original e a fonte oficial vigente.
 
 
-## V1.7 — notas de apresentação AISWEB
+## V1.7.1 — notas de apresentação AISWEB
 A interpretação de CAVOK é auxiliar e não substitui a leitura do METAR original. Nos NOTAM, a pesquisa e a ordenação operam sobre os registros retornados pela AISWEB; a validade não é usada para declarar automaticamente um aviso ativo ou inativo. O cartão preserva os campos não reconhecidos e o XML individual, e a consulta mantém o XML completo.
 
 
@@ -67,3 +67,9 @@ A interpretação de CAVOK é auxiliar e não substitui a leitura do METAR origi
 A V1.7 apresenta o mapa em maior destaque e inclui uma barra de navegação rápida para Mapa, Rota, Aeródromos, METAR/TAF e NOTAM. Os atalhos meteorológicos abrem a seção AISWEB e iniciam a consulta selecionada. As funcionalidades anteriores foram preservadas.
 
 A barra de navegação organiza os módulos, mas não altera a natureza experimental do protótipo. O mapa-base não é carta aeronáutica e não deve ser utilizado como fonte única para navegação.
+
+
+## V1.7.1
+- Controles INICIAR/PARAR GPS e LIMPAR RASTRO posicionados logo após os instrumentos, sem sobrepor GS, ALT GPS, TRK e coordenadas.
+- Altura do mapa ajustada para telas pequenas, melhorando a visualização conjunta do mapa e dos instrumentos.
+- Campos de precisão, qualidade e idade com quebra de linha adaptável.
