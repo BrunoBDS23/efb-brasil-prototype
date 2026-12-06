@@ -70,3 +70,11 @@
 - Removida a barra fixa que encobria os instrumentos GPS. Os controles agora aparecem após o painel de instrumentos.
 - Mapa com altura adaptada ao viewport de celulares.
 - Ajustada a quebra de linha dos dados de precisão, qualidade e idade.
+
+
+## V1.8 — instrumentos GPS e Direct-To
+- Adicionado indicador circular de trajetória GPS (TRK) com rosa móvel.
+- Adicionado resumo de navegação Direct-To com destino, distância e BRG TRUE no painel principal.
+- Adicionada seta relativa entre trajetória GPS e bearing ao destino quando o TRK está disponível.
+- Identificados explicitamente GS, altitude GNSS e TRK sobre o solo; reforçadas as limitações de altitude GPS e heading.
+- Atualizada a versão do cache do Service Worker para V1.8.

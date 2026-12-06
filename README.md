@@ -1,4 +1,4 @@
-# EFB Brasil — protótipo V1.6
+# EFB Brasil — protótipo V1.8
 
 Protótipo educacional para desenvolvimento de interface, mapa, GPS, waypoints e estrutura de cadastro aeronáutico. Não é certificado, aprovado nem destinado a conduzir voo.
 
@@ -73,3 +73,11 @@ A barra de navegação organiza os módulos, mas não altera a natureza experime
 - Controles INICIAR/PARAR GPS e LIMPAR RASTRO posicionados logo após os instrumentos, sem sobrepor GS, ALT GPS, TRK e coordenadas.
 - Altura do mapa ajustada para telas pequenas, melhorando a visualização conjunta do mapa e dos instrumentos.
 - Campos de precisão, qualidade e idade com quebra de linha adaptável.
+
+
+## V1.8 — instrumentos de trajetória e navegação compacta
+- Indicador gráfico de TRK GPS: a rosa gira com o curso sobre o solo informado pelo navegador, com referência norte verdadeiro. Não representa heading/proa magnética.
+- Cartão compacto de Direct-To junto aos instrumentos, com destino, distância geométrica e BRG TRUE.
+- Seta auxiliar indica o ângulo relativo entre TRK GPS e BRG TRUE somente quando ambos estão disponíveis.
+- GS, altitude GPS, TRK, coordenadas, precisão, qualidade e idade permanecem apresentados no painel de instrumentos.
+- A seta e os valores são auxiliares e não fornecem orientação certificada, correção de vento, declinação magnética, obstáculos, terreno, espaço aéreo ou procedimentos.

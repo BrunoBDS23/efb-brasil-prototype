@@ -11,6 +11,9 @@
   const savedWaypointSelect = $('savedWaypoint'), activateSavedBtn = $('activateSavedBtn'), cancelRouteBtn = $('cancelRouteBtn');
   const routeStatus = $('routeStatus'), activeWaypointName = $('activeWaypointName');
   const routeDistance = $('routeDistance'), routeBearing = $('routeBearing');
+  const compass = $('compass'), compassRose = $('compassRose'), compassValue = $('compassValue'), compassState = $('compassState');
+  const navDestination = $('navDestination'), navDistance = $('navDistance'), navBearing = $('navBearing');
+  const bearingArrow = $('bearingArrow'), bearingHint = $('bearingHint'), navMiniStatus = $('navMiniStatus');
 
   // Navegação rápida entre os módulos principais do EFB.
   const navItems = Array.from(document.querySelectorAll('.nav-item'));
@@ -36,7 +39,7 @@
 
   let watchId = null, lastFix = null, follow = true, trail = [], trailLine = null;
   let userMarker = null, accuracyCircle = null, destinationMarker = null, directLine = null;
-  let activeWaypoint = null, toastTimer = null;
+  let activeWaypoint = null, toastTimer = null, lastTrackDegrees = null;
   const STORAGE_KEY = 'efb-brasil-waypoints-v1';
 
   const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([-15.55, -54.0], 4);
@@ -205,12 +208,49 @@
     destinationMarker.bindTooltip(`DESTINO: ${activeWaypoint.name}`);
   }
 
+  function updateCompass(trackDegrees, available) {
+    if (!compass || !compassRose) return;
+    if (available && Number.isFinite(trackDegrees)) {
+      const normalized = (trackDegrees + 360) % 360;
+      lastTrackDegrees = normalized;
+      compassRose.style.transform = `rotate(${-normalized}deg)`;
+      compassValue.textContent = `${String(Math.round(normalized) % 360).padStart(3, '0')}°`;
+      compassState.textContent = 'TRK GPS DISPONÍVEL';
+      compass.setAttribute('aria-label', `Trajetória GPS ${Math.round(normalized)} graus verdadeiros`);
+    } else {
+      lastTrackDegrees = null;
+      compassRose.style.transform = 'rotate(0deg)';
+      compassValue.textContent = '---';
+      compassState.textContent = 'TRK INDISPONÍVEL';
+      compass.setAttribute('aria-label', 'Indicador de trajetória GPS indisponível');
+    }
+  }
+
+  function updateCompactNavigation(statusText, distanceText, bearingText, hintText) {
+    if (navDestination) navDestination.textContent = activeWaypoint ? activeWaypoint.name : 'SEM DESTINO';
+    if (navDistance) navDistance.textContent = distanceText || '---';
+    if (navBearing) navBearing.textContent = bearingText || '---';
+    if (navMiniStatus) navMiniStatus.textContent = statusText || 'SEM DESTINO ATIVO';
+    if (bearingHint) bearingHint.textContent = hintText || 'Selecione um waypoint para iniciar';
+    if (bearingArrow) {
+      if (activeWaypoint && Number.isFinite(Number(bearingText)) && lastTrackDegrees !== null) {
+        const relative = (Number(bearingText) - lastTrackDegrees + 360) % 360;
+        bearingArrow.style.transform = `rotate(${relative}deg)`;
+        bearingArrow.style.opacity = '1';
+      } else {
+        bearingArrow.style.transform = 'rotate(0deg)';
+        bearingArrow.style.opacity = activeWaypoint ? '.55' : '.25';
+      }
+    }
+  }
+
   function updateRouteReadouts() {
     if (!activeWaypoint) {
       routeStatus.textContent = 'SEM DESTINO';
       activeWaypointName.textContent = '---';
       routeDistance.textContent = '---';
       routeBearing.textContent = '---';
+      updateCompactNavigation('SEM DESTINO ATIVO', '---', '---', 'Selecione um waypoint para iniciar');
       return;
     }
 
@@ -221,6 +261,7 @@
       routeStatus.textContent = 'AGUARDANDO GPS';
       routeDistance.textContent = '---';
       routeBearing.textContent = '---';
+      updateCompactNavigation('AGUARDANDO GPS', '---', '---', 'Aguardando posição GPS válida');
       return;
     }
 
@@ -229,14 +270,16 @@
       routeStatus.textContent = ageSeconds > 30 ? 'GPS DESATUALIZADO' : 'DADO ANTIGO';
       routeDistance.textContent = '---';
       routeBearing.textContent = '---';
+      updateCompactNavigation(routeStatus.textContent, '---', '---', 'Aguardando atualização GPS');
       return;
     }
 
     const from = { lat: lastFix.coords.latitude, lon: lastFix.coords.longitude };
     const to = { lat: activeWaypoint.lat, lon: activeWaypoint.lon };
     routeDistance.textContent = haversineNm(from, to).toFixed(1);
-    routeBearing.textContent = String(Math.round(initialTrueBearing(from, to))).padStart(3, '0');
+    routeBearing.textContent = String(Math.round(initialTrueBearing(from, to)) % 360).padStart(3, '0');
     routeStatus.textContent = 'DIRECT TO ATIVO';
+    updateCompactNavigation('DIRECT TO ATIVO', routeDistance.textContent, routeBearing.textContent, lastTrackDegrees === null ? 'BRG TRUE · TRK indisponível' : 'Seta relativa à trajetória GPS');
 
     const path = greatCirclePoints(from, to);
     if (!directLine) {
@@ -278,8 +321,10 @@
     speedEl.textContent = Number.isFinite(c.speed) && c.speed >= 0 ? Math.round(c.speed * 1.943844).toString() : '---';
     altitudeEl.textContent = Number.isFinite(c.altitude) ? Math.round(c.altitude * 3.28084).toString() : '---';
     // Browser geolocation heading is course over ground (TRK), not magnetic heading.
-    headingEl.textContent = Number.isFinite(c.heading) && c.heading >= 0 && Number.isFinite(c.speed) && c.speed > 1
-      ? Math.round(c.heading).toString().padStart(3, '0') : '---';
+    const trackAvailable = Number.isFinite(c.heading) && c.heading >= 0 && Number.isFinite(c.speed) && c.speed > 1;
+    const trackDegrees = trackAvailable ? (c.heading + 360) % 360 : null;
+    headingEl.textContent = trackAvailable ? String(Math.round(trackDegrees) % 360).padStart(3, '0') : '---';
+    updateCompass(trackDegrees, trackAvailable);
     ageEl.textContent = 'AGORA';
     updateFixQuality(c.accuracy, 0);
 
@@ -307,6 +352,7 @@
     if (err.code === 3) message = 'Tempo esgotado aguardando localização. Tente novamente.';
     qualityEl.textContent = 'SEM FIX';
     qualityEl.style.color = '#f0b65e';
+    updateCompass(null, false);
     gpsState('GPS SEM FIX', false);
     updateRouteReadouts();
     notify(message);
@@ -392,6 +438,8 @@
   }, 1000);
 
   renderWaypoints();
+  updateCompass(null, false);
+  updateRouteReadouts();
   window.addEventListener('pagehide', () => {
     if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   });
